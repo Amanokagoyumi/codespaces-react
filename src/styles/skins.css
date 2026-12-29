@@ -2,10 +2,12 @@
  * 着せ替えの定義。
  * :root だけでなく、着せ替え一覧の小さな見本 (.mini) にも同じ属性をつけて使う。
  * 新しい見た目は、ここに変数の組を足し、lib/skins.js に名前を足せば増やせる。
+ * --panel-solid は --panel の代わりに使える単色。表などの部品が色の計算に使う。
  */
 
 /* ---- 標準 ---- */
 [data-skin='plain'] {
+  --panel-solid: var(--surface);
   --font: system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
   --font-head: var(--font);
   --radius: 0px;
@@ -45,6 +47,7 @@
 
 /* ---- RPGウィンドウ ---- */
 [data-skin='quest'] {
+  --panel-solid: var(--surface);
   color-scheme: dark;
   --font: 'DotGothic16', 'Osaka-Mono', 'MS Gothic', monospace;
   --font-head: var(--font);
@@ -65,8 +68,13 @@
 [data-skin='quest'][data-tone='jade'] { --panel: linear-gradient(160deg, #11705f, #04261f 75%); --surface: #084538; --muted: #cdeee4; --line: #2f7f6c; --field: #03211b; --same: #1c6353; --same-ink: #dcfaf1; }
 [data-skin='quest'][data-tone='crimson'] { --panel: linear-gradient(160deg, #96233f, #2d0612 75%); --surface: #55101f; --muted: #f2c8d1; --line: #974055; --field: #29050f; --same: #7a2b3e; --same-ink: #ffe4ea; }
 
+[data-skin='quest'][data-tone='violet'] { --panel: linear-gradient(160deg, #6a2ba6, #1a0733 75%); --surface: #331058; --muted: #e2cdf6; --line: #7a4ba8; --field: #180630; --same: #56307c; --same-ink: #f3e8ff; }
+[data-skin='quest'][data-tone='midnight'] { --panel: linear-gradient(160deg, #34384e, #0c0e16 75%); --surface: #1a1d2b; --muted: #cbcfdf; --line: #545a75; --field: #0a0c14; --same: #393e54; --same-ink: #eceef8; }
+[data-skin='quest'][data-tone='gold'] { --panel: linear-gradient(160deg, #7d5c12, #2a1c04 75%); --surface: #47320a; --muted: #f3e0b4; --line: #8d6f2e; --field: #221703; --same: #654c1a; --same-ink: #fff3d6; }
+
 /* ---- 画集 ---- */
 [data-skin='book'] {
+  --panel-solid: var(--surface);
   color-scheme: light;
   --font: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --font-head: var(--font);
@@ -86,8 +94,22 @@
 [data-skin='book'][data-tone='sakura'] { --page: #ecd3d6; --panel: #fcf2f1; --surface: #fcf2f1; --line: #cda3aa; --field: #fffafa; --accent: #94365a; --same: #f0dfe0; --same-ink: #5e4a4f; }
 [data-skin='book'][data-tone='wakakusa'] { --page: #cfdbb9; --panel: #f4f7e8; --surface: #f4f7e8; --line: #9dac80; --field: #fbfdf4; --accent: #2f5f52; --same: #e2e8d0; --same-ink: #4a523a; }
 
+[data-skin='book'][data-tone='ai'] {
+  color-scheme: dark;
+  --page: #13203c; --page-ink: #eef0f4; --panel: #22355a; --surface: #22355a; --ink: #eef0f4; --muted: #c0cadb; --line: #6f7fa0;
+  --field: #1a2a4a; --field-ink: #eef0f4; --field-line: #8b9abb; --accent: #e8c56a; --accent-ink: #1a2a4a; --same: #36496f; --same-ink: #e4e9f2;
+  --add: #1f4f49; --add-ink: #bfeccb; --del: #5e2c3a; --del-ink: #ffd0c8; --chg: #564a22; --chg-ink: #fbe3a0;
+}
+[data-skin='book'][data-tone='sumi'] {
+  color-scheme: dark;
+  --page: #121110; --page-ink: #ece6da; --panel: #262321; --surface: #262321; --ink: #ece6da; --muted: #b8b0a2; --line: #6e675e;
+  --field: #1c1a18; --field-ink: #ece6da; --field-line: #857d72; --accent: #d6b46a; --accent-ink: #1c1a18; --same: #3b3632; --same-ink: #ddd6c9;
+  --add: #2e4429; --add-ink: #c6e6b8; --del: #55291f; --del-ink: #ffcbbb; --chg: #4d3f1b; --chg-ink: #f3dc9d;
+}
+
 /* ---- レトロPC ---- */
 [data-skin='retro'] {
+  --panel-solid: var(--panel);
   color-scheme: light;
   --font: 'DotGothic16', 'MS UI Gothic', 'Osaka', sans-serif;
   --font-head: var(--font);

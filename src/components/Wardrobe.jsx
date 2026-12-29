@@ -3,9 +3,9 @@ import { SKINS } from '../lib/skins';
 /** 着せ替えの一覧。見本は実際の data-skin / data-tone で描くので、本体と必ず同じ見た目になる。 */
 export default function Wardrobe({ look, onChange }) {
   return (
-    <section className="drawer" aria-label="着せ替え">
+    <div className="stack">
       {SKINS.map((skin) => (
-        <fieldset key={skin.id} className="rack">
+        <fieldset key={skin.id}>
           <legend>{skin.name}</legend>
           <div className="looks">
             {skin.tones.map((tone) => (
@@ -30,6 +30,6 @@ export default function Wardrobe({ look, onChange }) {
           </div>
         </fieldset>
       ))}
-    </section>
+    </div>
   );
 }

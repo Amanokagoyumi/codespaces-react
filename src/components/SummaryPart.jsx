@@ -1,6 +1,6 @@
 import { STATUS } from '../lib/diff';
 
-export default function SummaryPanel({ diff }) {
+export default function SummaryPart({ diff }) {
   const { counts, columns } = diff;
   const names = (state) => columns.filter((c) => c.state === state).map((c) => c.name).join('、');
   const notes = [

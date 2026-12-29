@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@fontsource/dotgothic16": "^6.0.1",
     "@fontsource/shippori-mincho": "^6.0.1",
+    "@mui/material": "^7.3.11",
+    "@mui/x-data-grid": "^8.29.6",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^14.4.3",

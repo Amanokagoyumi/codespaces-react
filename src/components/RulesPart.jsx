@@ -4,7 +4,7 @@ const RULES = [
   { id: 'ignoreWidth', label: '全角と半角のちがいを無視' },
 ];
 
-export default function RulesPanel({ common, keys, onKeys, rules, onRules, onSwap }) {
+export default function RulesPart({ common, keys, onKeys, rules, onRules, onSwap }) {
   const toggle = (name) => onKeys(keys.includes(name) ? keys.filter((k) => k !== name) : [...keys, name]);
   return (
     <div className="stack">

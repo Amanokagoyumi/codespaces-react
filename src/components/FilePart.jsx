@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { ENCODINGS, delimiterName } from '../lib/csv';
 
-export default function FilePanel({ file, table, onFiles, onPaste, onChange }) {
+export default function FilePart({ file, table, onFiles, onPaste, onChange }) {
   const id = useId();
   const input = useRef(null);
   const [over, setOver] = useState(false);

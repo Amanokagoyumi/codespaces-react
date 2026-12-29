@@ -1,23 +1,28 @@
-import { COLS, DEFAULT_LAYOUTS, PANELS, plainLayouts } from './panels';
+import { COLS, DEFAULT_LAYOUT, PART_TYPES, SIDES, plainLayouts } from './parts';
 import { SKINS } from './skins';
 
-const KEY = 'kisekae-csv:v1';
+const KEY = 'kisekae-csv:v2';
+
+const validPart = (p) =>
+  p && typeof p.id === 'string' && typeof p.label === 'string' && Object.hasOwn(PART_TYPES, p.type) &&
+  (!PART_TYPES[p.type].hasSide || Object.hasOwn(SIDES, p.side));
 
 const validItem = (bp) => (item) =>
-  item && Object.hasOwn(PANELS, item.i) &&
-  ['x', 'y', 'w', 'h'].every((k) => Number.isInteger(item[k]) && item[k] >= 0) &&
+  item && ['x', 'y', 'w', 'h'].every((k) => Number.isInteger(item[k]) && item[k] >= 0) &&
   item.w > 0 && item.h > 0 && item.x + item.w <= COLS[bp];
 
 /** 壊れた保存データや、古い版の部品が混ざっていても、画面が開けなくならないようにする。 */
-export function sanitizeLayouts(saved) {
-  if (!saved || typeof saved !== 'object') return DEFAULT_LAYOUTS;
-  const ids = {};
+export function sanitizeLayout(saved) {
+  if (!Array.isArray(saved?.parts) || !saved.parts.every(validPart)) return DEFAULT_LAYOUT;
+  const ids = saved.parts.map((p) => p.id).sort();
+  if (new Set(ids).size !== ids.length) return DEFAULT_LAYOUT;
   for (const bp of Object.keys(COLS)) {
-    if (!Array.isArray(saved[bp]) || !saved[bp].every(validItem(bp))) return DEFAULT_LAYOUTS;
-    ids[bp] = saved[bp].map((item) => item.i).sort().join();
-    if (new Set(saved[bp].map((item) => item.i)).size !== saved[bp].length) return DEFAULT_LAYOUTS;
+    const items = saved.layouts?.[bp];
+    if (!Array.isArray(items) || !items.every(validItem(bp))) return DEFAULT_LAYOUT;
+    if (JSON.stringify(items.map((item) => item.i).sort()) !== JSON.stringify(ids)) return DEFAULT_LAYOUT;
   }
-  return ids.lg === ids.md && ids.lg === ids.sm ? plainLayouts(saved) : DEFAULT_LAYOUTS;
+  const layouts = Object.fromEntries(Object.keys(COLS).map((bp) => [bp, saved.layouts[bp]]));
+  return { parts: saved.parts, layouts: plainLayouts(layouts) };
 }
 
 export function sanitizeLook(saved) {
@@ -33,13 +38,14 @@ export function loadPrefs() {
   } catch {
     // 保存が使えない、または壊れているときは初期設定で開く
   }
-  return { look: sanitizeLook(saved?.look), layouts: sanitizeLayouts(saved?.layouts) };
+  return { look: sanitizeLook(saved?.look), layout: sanitizeLayout(saved?.layout), sound: saved?.sound === true };
 }
 
 export function savePrefs(prefs) {
   try {
     localStorage.setItem(KEY, JSON.stringify(prefs));
+    return true;
   } catch {
-    // 保存できなくても、その場の操作は続けられる
+    return false; // 保存できなくても、その場の操作は続けられる
   }
 }
