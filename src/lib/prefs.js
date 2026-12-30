@@ -1,3 +1,5 @@
+import { CHARACTERS } from '../assets/characters';
+import { AUTO_FONT, FONTS } from './fonts';
 import { COLS, DEFAULT_LAYOUT, PART_TYPES, SIDES, plainLayouts } from './parts';
 import { SKINS } from './skins';
 
@@ -38,7 +40,13 @@ export function loadPrefs() {
   } catch {
     // 保存が使えない、または壊れているときは初期設定で開く
   }
-  return { look: sanitizeLook(saved?.look), layout: sanitizeLayout(saved?.layout), sound: saved?.sound === true };
+  return {
+    look: sanitizeLook(saved?.look),
+    font: FONTS.some((f) => f.id === saved?.font) ? saved.font : AUTO_FONT,
+    character: saved?.character === null ? null : (CHARACTERS.find((c) => c.id === saved?.character) ?? CHARACTERS[0]).id,
+    layout: sanitizeLayout(saved?.layout),
+    sound: saved?.sound === true,
+  };
 }
 
 export function savePrefs(prefs) {

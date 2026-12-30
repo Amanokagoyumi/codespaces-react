@@ -1,3 +1,4 @@
+import { Button, Window } from '@bruceblay/materia-ui';
 import { useState } from 'react';
 import {
   BP_LABEL, COLS, DEFAULT_LAYOUT, PART_TYPES, PRESETS, addPart, regenerateOthers, removePart, updatePart,
@@ -5,7 +6,6 @@ import {
 import ConfirmDialog from './ConfirmDialog';
 import PartGrid from './PartGrid';
 import PropertyDrawer from './PropertyDrawer';
-import Window from './Window';
 
 /** レイアウト変更の画面。下書きを編集し、「保存」ではじめて使う画面に反映する。 */
 export default function LayoutEditor({ draft, dirty, onDraft, onSave, onDiscard, renderPart }) {
@@ -23,7 +23,7 @@ export default function LayoutEditor({ draft, dirty, onDraft, onSave, onDiscard,
 
   return (
     <div className="editor">
-      <Window className="palette" aria-label="部品と画面幅">
+      <Window role="region" className="palette" aria-label="部品と画面幅">
         <div>
           <h2>部品を追加</h2>
           <p className="hint">⠿ をつかんで移動、右下の角で大きさを変更</p>
@@ -31,10 +31,10 @@ export default function LayoutEditor({ draft, dirty, onDraft, onSave, onDiscard,
         <ul className="palette-list">
           {Object.entries(PART_TYPES).map(([type, def]) => (
             <li key={type}>
-              <button type="button" className="palette-item" onClick={() => add(type)}>
+              <Button className="palette-item" onClick={() => add(type)}>
                 <span className="glyph" aria-hidden="true">{def.glyph}</span>
                 {def.name}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -42,15 +42,15 @@ export default function LayoutEditor({ draft, dirty, onDraft, onSave, onDiscard,
           <div className="row">
             <span className="muted">型から選ぶ</span>
             {Object.entries(PRESETS).map(([id, p]) => (
-              <button key={id} type="button" className="small" onClick={() => onDraft(p.layout)}>{p.name}</button>
+              <Button key={id} size="sm" onClick={() => onDraft(p.layout)}>{p.name}</Button>
             ))}
           </div>
           <div className="row">
             <span className="muted">編集中の画面幅</span>
             <strong>{BP_LABEL[bp]}・{COLS[bp]}列</strong>
-            <button type="button" className="small" onClick={() => onDraft(regenerateOthers(draft, bp))}>
+            <Button size="sm" onClick={() => onDraft(regenerateOthers(draft, bp))}>
               ほかの画面幅をこの配置で作り直す
-            </button>
+            </Button>
           </div>
         </div>
       </Window>
@@ -68,12 +68,12 @@ export default function LayoutEditor({ draft, dirty, onDraft, onSave, onDiscard,
         {!draft.parts.length && <p className="empty">部品がありません。上の一覧から追加してください。</p>}
       </div>
 
-      <Window className="savebar" aria-label="保存">
+      <Window role="region" className="savebar" aria-label="保存">
         <span className={dirty ? 'dirty' : 'muted'} role="status">{dirty ? '未保存の変更があります' : '保存済み'}</span>
         <div className="row">
-          <button type="button" onClick={() => setResetting(true)}>初期化</button>
-          <button type="button" disabled={!dirty} onClick={onDiscard}>破棄</button>
-          <button type="button" className="primary" data-sound="none" disabled={!dirty} onClick={onSave}>保存</button>
+          <Button onClick={() => setResetting(true)}>初期化</Button>
+          <Button disabled={!dirty} onClick={onDiscard}>破棄</Button>
+          <Button className="primary" sound="save" disabled={!dirty} onClick={onSave}>保存</Button>
         </div>
       </Window>
 

@@ -8,8 +8,6 @@
 /* ---- 標準 ---- */
 [data-skin='plain'] {
   --panel-solid: var(--surface);
-  --font: system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
-  --font-head: var(--font);
   --radius: 0px;
   --control-radius: 2px;
   --panel-border: 0 solid transparent;
@@ -49,35 +47,36 @@
 [data-skin='quest'] {
   --panel-solid: var(--surface);
   color-scheme: dark;
-  --font: 'DotGothic16', 'Osaka-Mono', 'MS Gothic', monospace;
-  --font-head: var(--font);
-  --radius: 8px;
+  --radius: 6px;
   --control-radius: 4px;
-  --panel-border: 3px solid #e8e8ee;
-  --panel-shadow: 0 0 0 1px #55555f, inset 0 0 0 1px #55555f;
+  --panel:
+    radial-gradient(ellipse 95% 95% at 0% 0%, var(--mako-win-tl), transparent 74%),
+    radial-gradient(ellipse 95% 95% at 100% 0%, var(--mako-win-tr), transparent 74%),
+    radial-gradient(ellipse 95% 95% at 0% 100%, var(--mako-win-bl), transparent 74%),
+    linear-gradient(135deg, var(--mako-win-tl), var(--mako-win-br));
+  --panel-border: 2px solid var(--mako-border-light);
+  --panel-shadow: inset 0 0 0 1px var(--mako-border-mid), inset 0 0 0 2px var(--mako-border-inner), 0 0 0 1px var(--mako-border-slope), 0 0 0 2px var(--mako-border-outer);
   --button-shadow: none;
   --head-bg: transparent;
-  --head-ink: #ffffff;
+  --head-ink: #7ce4f8;
   --head-pad: 10px 14px 6px;
   --page: #08080c; --page-ink: #ffffff;
   --ink: #ffffff; --field-ink: #ffffff; --field-line: #b9bdd6;
   --accent: #ffe66b; --accent-ink: #1c1a08;
   --add: #0b5a45; --add-ink: #b4ffdc; --del: #6b1a35; --del-ink: #ffcbd6; --chg: #5f4a0a; --chg-ink: #ffec9c;
 }
-[data-skin='quest'][data-tone='indigo'] { --panel: linear-gradient(160deg, #2a3cc0, #0b1150 75%); --surface: #141e74; --muted: #c5ccf5; --line: #4553b8; --field: #0a0f42; --same: #303c9a; --same-ink: #dfe4ff; }
-[data-skin='quest'][data-tone='jade'] { --panel: linear-gradient(160deg, #11705f, #04261f 75%); --surface: #084538; --muted: #cdeee4; --line: #2f7f6c; --field: #03211b; --same: #1c6353; --same-ink: #dcfaf1; }
-[data-skin='quest'][data-tone='crimson'] { --panel: linear-gradient(160deg, #96233f, #2d0612 75%); --surface: #55101f; --muted: #f2c8d1; --line: #974055; --field: #29050f; --same: #7a2b3e; --same-ink: #ffe4ea; }
+[data-skin='quest'][data-tone='indigo'] { --mako-win-tl: #0000b0; --mako-win-tr: #000080; --mako-win-bl: #000050; --mako-win-br: #000020; --surface: #00004c; --muted: #c5ccf5; --line: #5b63c8; --field: #000030; --same: #26309a; --same-ink: #dfe4ff; }
+[data-skin='quest'][data-tone='jade'] { --mako-win-tl: #007458; --mako-win-tr: #005442; --mako-win-bl: #003428; --mako-win-br: #001812; --surface: #003a2c; --muted: #cdeee4; --line: #2f8a70; --field: #001c14; --same: #145c48; --same-ink: #dcfaf1; }
+[data-skin='quest'][data-tone='crimson'] { --mako-win-tl: #941628; --mako-win-tr: #6e1020; --mako-win-bl: #440814; --mako-win-br: #20040a; --surface: #4a0a16; --muted: #f2c8d1; --line: #a04858; --field: #24040a; --same: #742434; --same-ink: #ffe4ea; }
 
-[data-skin='quest'][data-tone='violet'] { --panel: linear-gradient(160deg, #6a2ba6, #1a0733 75%); --surface: #331058; --muted: #e2cdf6; --line: #7a4ba8; --field: #180630; --same: #56307c; --same-ink: #f3e8ff; }
-[data-skin='quest'][data-tone='midnight'] { --panel: linear-gradient(160deg, #34384e, #0c0e16 75%); --surface: #1a1d2b; --muted: #cbcfdf; --line: #545a75; --field: #0a0c14; --same: #393e54; --same-ink: #eceef8; }
-[data-skin='quest'][data-tone='gold'] { --panel: linear-gradient(160deg, #7d5c12, #2a1c04 75%); --surface: #47320a; --muted: #f3e0b4; --line: #8d6f2e; --field: #221703; --same: #654c1a; --same-ink: #fff3d6; }
+[data-skin='quest'][data-tone='violet'] { --mako-win-tl: #5c1c94; --mako-win-tr: #421270; --mako-win-bl: #280a48; --mako-win-br: #120424; --surface: #2c0c50; --muted: #e2cdf6; --line: #7e50ae; --field: #140428; --same: #4e2a78; --same-ink: #f3e8ff; }
+[data-skin='quest'][data-tone='midnight'] { --mako-win-tl: #242636; --mako-win-tr: #181a26; --mako-win-bl: #10121c; --mako-win-br: #06070c; --surface: #12141f; --muted: #cbcfdf; --line: #555a72; --field: #07080e; --same: #343850; --same-ink: #eceef8; }
+[data-skin='quest'][data-tone='gold'] { --mako-win-tl: #7d5b0e; --mako-win-tr: #684a0c; --mako-win-bl: #402c06; --mako-win-br: #1e1402; --surface: #412d06; --muted: #f3e0b4; --line: #94742e; --field: #1e1402; --same: #61481a; --same-ink: #fff3d6; }
 
 /* ---- 画集 ---- */
 [data-skin='book'] {
   --panel-solid: var(--surface);
   color-scheme: light;
-  --font: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --font-head: var(--font);
   --radius: 1px;
   --control-radius: 1px;
   --panel-border: 1px solid var(--line);
@@ -111,8 +110,6 @@
 [data-skin='retro'] {
   --panel-solid: var(--panel);
   color-scheme: light;
-  --font: 'DotGothic16', 'MS UI Gothic', 'Osaka', sans-serif;
-  --font-head: var(--font);
   --radius: 0px;
   --control-radius: 0px;
   --bevel: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #3a3a3a, inset -2px -2px 0 #8a8a8a;

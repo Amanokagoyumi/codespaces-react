@@ -1,7 +1,7 @@
+import { Button, Input, playSound } from '@bruceblay/materia-ui';
 import { ColumnsPanelTrigger, DataGrid, FilterPanelTrigger, QuickFilter, QuickFilterControl, Toolbar } from '@mui/x-data-grid';
 import { jaJP } from '@mui/x-data-grid/locales';
 import { useState } from 'react';
-import { play } from '../lib/sound';
 
 const PAGE_SIZES = [25, 50, 100];
 const INITIAL_STATE = { pagination: { paginationModel: { pageSize: 50 } } };
@@ -16,8 +16,8 @@ function GridTools({ children, roomy, onRoomy }) {
       <QuickFilter defaultExpanded debounceMs={200} className="grow">
         <QuickFilterControl
           render={({ ref, value, onChange, onKeyDown }) => (
-            <input
-              ref={ref} type="text" className="search" role="searchbox" value={value}
+            <Input
+              ref={ref} role="searchbox" value={value}
               onChange={onChange} onKeyDown={onKeyDown}
               aria-label="すべての列から検索" placeholder="すべての列から検索"
             />
@@ -26,11 +26,11 @@ function GridTools({ children, roomy, onRoomy }) {
       </QuickFilter>
       <FilterPanelTrigger
         render={(props, { filterCount }) => (
-          <button type="button" {...props} className="small">絞り込み{filterCount > 0 && `（${filterCount}）`}</button>
+          <Button {...props} size="sm">絞り込み{filterCount > 0 && `（${filterCount}）`}</Button>
         )}
       />
-      <ColumnsPanelTrigger render={(props) => <button type="button" {...props} className="small">列</button>} />
-      <button type="button" className="small" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}>行を高く</button>
+      <ColumnsPanelTrigger render={(props) => <Button {...props} size="sm">列</Button>} />
+      <Button size="sm" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}>行を高く</Button>
       {children}
     </Toolbar>
   );
@@ -48,12 +48,12 @@ export default function CsvGrid({ label, tools, noRows, onOpen, ...rest }) {
         initialState={INITIAL_STATE}
         density={roomy ? 'comfortable' : 'compact'}
         onRowClick={({ row }) => {
-          play('cursor');
+          playSound('cursor');
           onOpen(row);
         }}
         onCellKeyDown={({ row }, e) => {
           if (e.key === 'Enter') onOpen(row);
-          if (e.key.startsWith('Arrow')) play('cursor');
+          if (e.key.startsWith('Arrow')) playSound('cursor');
         }}
         showToolbar
         slots={{ toolbar: GridTools }}

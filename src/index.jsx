@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import '@bruceblay/materia-ui/styles.css';
 import './styles/skins.css';
+import './styles/materia.css';
 import './styles/app.css';
 import App from './App';
 

@@ -1,23 +1,18 @@
-import Drawer from '@mui/material/Drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@bruceblay/materia-ui';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { useId } from 'react';
 
 /** 設定などを出す引き出し。PCでは右から、スマホでは下から開く。 */
 export default function SideDrawer({ open, title, onClose, children }) {
-  const id = useId();
   const narrow = useMediaQuery('(max-width: 640px)');
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      anchor={narrow ? 'bottom' : 'right'}
-      slotProps={{ paper: { className: 'side-drawer', role: 'dialog', 'aria-labelledby': id } }}
-    >
-      <div className="drawer-head">
-        <h2 id={id}>{title}</h2>
-        <button type="button" onClick={onClose}>閉じる</button>
-      </div>
-      {children}
+    <Drawer open={open} onOpenChange={(next) => !next && onClose()} side={narrow ? 'bottom' : 'right'}>
+      <DrawerContent>
+        <div className="drawer-head">
+          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerClose>閉じる</DrawerClose>
+        </div>
+        {children}
+      </DrawerContent>
     </Drawer>
   );
 }

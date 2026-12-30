@@ -46,11 +46,11 @@ test('見た目を選ぶと切り替わり、開き直しても残る', async ()
 test('部品を削除しても、破棄すれば元に戻る', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await click(user, 'レイアウト変更');
+  await click(user, 'レイアウト変更', 'tab');
   expect(screen.getByRole('button', { name: '保存' })).toBeDisabled();
   await click(user, '比べ方を削除');
   await click(user, '削除');
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.querySelector('[role$=dialog]')).toBeNull());
   expect(heading('比べ方')).toBeNull();
   await click(user, '破棄');
   expect(heading('比べ方')).toBeInTheDocument();
@@ -59,21 +59,40 @@ test('部品を削除しても、破棄すれば元に戻る', async () => {
 test('部品を足して設定を変え、保存すると、使う画面に反映されて残る', async () => {
   const user = userEvent.setup();
   const { unmount } = render(<App />);
-  await click(user, 'レイアウト変更');
+  await click(user, 'レイアウト変更', 'tab');
   await click(user, 'CSVの表');
   const label = await screen.findByRole('textbox', { name: '見出し' });
   await user.clear(label);
   await user.type(label, '在庫表');
   await click(user, '閉じる');
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.querySelector('[role$=dialog]')).toBeNull());
 
-  await click(user, 'CSVを見る'); // 保存していないので確認が出る
+  await click(user, 'CSVを見る', 'tab'); // 保存していないので確認が出る
   await click(user, '編集に戻る');
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.querySelector('[role$=dialog]')).toBeNull());
   await click(user, '保存');
-  await click(user, 'CSVを見る');
+  await click(user, 'CSVを見る', 'tab');
   expect(heading('在庫表')).toBeInTheDocument();
   unmount();
   render(<App />);
   expect(heading('在庫表')).toBeInTheDocument();
+});
+
+test('書体とドット絵を選ぶと切り替わり、開き直しても残る', async () => {
+  const user = userEvent.setup();
+  const fontOf = () => document.documentElement.style.getPropertyValue('--font');
+  const face = () => document.querySelector('.brand img');
+  const { unmount } = render(<App />);
+  expect(fontOf()).toContain('DotGothic16');
+  expect(face()).not.toBeNull();
+  await click(user, /^着せ替え/);
+  await click(user, '等幅', 'radio');
+  await click(user, 'ドット絵なし', 'radio');
+  expect(fontOf()).toContain('M PLUS 1 Code');
+  await click(user, '白', 'radio'); // 自分で選んだ書体は、見た目を変えても残る
+  expect(fontOf()).toContain('M PLUS 1 Code');
+  unmount();
+  render(<App />);
+  expect(fontOf()).toContain('M PLUS 1 Code');
+  expect(face()).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { Button, Checkbox } from '@bruceblay/materia-ui';
 import { gridExpandedSortedRowIdsSelector, useGridApiRef } from '@mui/x-data-grid';
 import { useMemo, useState } from 'react';
 import { columnWidth, comparatorFor, gridColumn } from '../lib/columns';
@@ -92,10 +93,9 @@ export default function DiffPart({ label, diff, a, b, notify }) {
     <div className="stack fill">
       <div className="chips" role="group" aria-label="表示する行">
         {ORDER.map((id) => (
-          <label key={id} className={`chip st-${id}`}>
-            <input type="checkbox" checked={shown[id]} onChange={(e) => setShown({ ...shown, [id]: e.target.checked })} />
+          <Checkbox key={id} className={`chip st-${id}`} checked={shown[id]} onCheckedChange={(on) => setShown({ ...shown, [id]: on })}>
             {STATUS[id].label} {diff.counts[id].toLocaleString()}
-          </label>
+          </Checkbox>
         ))}
       </div>
       <CsvGrid
@@ -109,8 +109,8 @@ export default function DiffPart({ label, diff, a, b, notify }) {
         getCellClassName={({ row, field }) => (row.changed.has(Number(field.slice(1))) ? 'is-changed' : '')}
         tools={(
           <>
-            <button type="button" className="small" onClick={copy} disabled={!rows.length}>コピー</button>
-            <button type="button" className="small" onClick={download} disabled={!rows.length}>CSVに書き出す</button>
+            <Button size="sm" onClick={copy} disabled={!rows.length}>コピー</Button>
+            <Button size="sm" onClick={download} disabled={!rows.length}>CSVに書き出す</Button>
           </>
         )}
       />

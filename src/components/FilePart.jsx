@@ -1,3 +1,4 @@
+import { Button, Checkbox, Textarea } from '@bruceblay/materia-ui';
 import { useId, useRef, useState } from 'react';
 import { ENCODINGS, delimiterName } from '../lib/csv';
 
@@ -18,10 +19,10 @@ export default function FilePart({ file, table, onFiles, onPaste, onChange }) {
         }}
       >
         <label htmlFor={`${id}-paste`}>CSVの文字、または表計算ソフトでコピーした表</label>
-        <textarea id={`${id}-paste`} className="grow" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+        <Textarea id={`${id}-paste`} className="grow" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
         <div className="row">
-          <button type="submit" className="primary" disabled={!draft.trim()}>取り込む</button>
-          <button type="button" onClick={() => setDraft(null)}>やめる</button>
+          <Button type="submit" className="primary" disabled={!draft.trim()}>取り込む</Button>
+          <Button onClick={() => setDraft(null)}>やめる</Button>
         </div>
       </form>
     );
@@ -52,8 +53,8 @@ export default function FilePart({ file, table, onFiles, onPaste, onChange }) {
         </p>
       </div>
       <div className="row">
-        <button type="button" className="primary" onClick={() => input.current.click()}>ファイルを選ぶ</button>
-        <button type="button" onClick={() => setDraft('')}>貼り付け</button>
+        <Button className="primary" onClick={() => input.current.click()}>ファイルを選ぶ</Button>
+        <Button onClick={() => setDraft('')}>貼り付け</Button>
         <input
           ref={input}
           type="file"
@@ -68,10 +69,7 @@ export default function FilePart({ file, table, onFiles, onPaste, onChange }) {
         />
       </div>
       <div className="row">
-        <label className="check">
-          <input type="checkbox" checked={file.hasHeader} onChange={(e) => onChange({ hasHeader: e.target.checked })} />
-          1行目は見出し
-        </label>
+        <Checkbox checked={file.hasHeader} onCheckedChange={(hasHeader) => onChange({ hasHeader })}>1行目は見出し</Checkbox>
         {file.bytes && (
           <label className="check">
             文字コード

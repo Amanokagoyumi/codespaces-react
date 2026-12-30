@@ -1,8 +1,8 @@
+import { Button, Window } from '@bruceblay/materia-ui';
 import { useEffect, useState } from 'react';
 import { Responsive, useContainerWidth } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import { BREAKPOINTS, COLS, limitsOf, nudge, plainLayouts, stretch, withLimits } from '../lib/parts';
-import Window from './Window';
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 const MARGIN = [14, 14];
@@ -61,27 +61,27 @@ export default function PartGrid({ layout, editable = false, onLayouts, onBreakp
         >
           {parts.map((part) => (
             <div key={part.id}>
-              <Window className="cell" aria-labelledby={`title-${part.id}`}>
+              <Window role="region" className="cell" aria-labelledby={`title-${part.id}`}>
                 <header className="cell-head">
                   <h2 id={`title-${part.id}`}>{part.label}</h2>
                   {editable && (
                     <div className="chrome">
-                      <button type="button" onClick={() => onSettings(part.id)} aria-label={`${part.label}の設定`} title="設定">⚙</button>
-                      <button type="button" onClick={() => onRemove(part.id)} aria-label={`${part.label}を削除`} title="削除">✕</button>
-                      <button
-                        type="button"
+                      <Button size="sm" onClick={() => onSettings(part.id)} aria-label={`${part.label}の設定`} title="設定">⚙</Button>
+                      <Button size="sm" onClick={() => onRemove(part.id)} aria-label={`${part.label}を削除`} title="削除">✕</Button>
+                      <Button
+                        size="sm"
                         className="grip"
                         onKeyDown={onGripKey(part)}
                         aria-label={`${part.label}を動かす`}
                         title="つかんで移動。矢印キーで移動、Shift＋矢印キーで大きさ変更"
                       >
                         ⠿
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </header>
-                {/* 変更中は、中身を操作できないようにする（React 18 では inert を文字列で渡す） */}
-                <div className="cell-body" inert={editable ? '' : undefined}>{renderPart(part)}</div>
+                {/* 変更中は、中身を操作できないようにする */}
+                <div className="cell-body" inert={editable}>{renderPart(part)}</div>
               </Window>
             </div>
           ))}
