@@ -50,3 +50,5 @@ React 19 と Vite で作っています。
 使っている主なライブラリは [materia-ui](https://github.com/bruceblay/materia-ui)、[react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)、[MUI X Data Grid](https://mui.com/x/react-data-grid/)（無料版）、[Papa Parse](https://www.papaparse.com/)、[jsdiff](https://github.com/kpdecker/jsdiff) です。書体は DotGothic16、Shippori Mincho、Zen Maru Gothic、M PLUS 1 Code（いずれも SIL Open Font License）を同梱しています。
 
 materia-ui は部品だけを使い、同梱の画像・書体・音は `tools/materia.js` がビルドのときに取り除きます。残っていればビルドが失敗します。ドット絵は、プログラムで描いたオリジナルです。
+
+明るい配色と差分の色は、[デジタル庁デザインシステムのデザイントークン](https://github.com/digital-go-jp/design-tokens)（MIT License, Copyright (c) 2023 デジタル庁）のカラー値を元にしています。デジタル庁が作成・承認したものではありません。

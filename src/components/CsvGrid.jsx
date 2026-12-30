@@ -37,7 +37,7 @@ function GridTools({ children, roomy, onRoomy }) {
 }
 
 /** 検索・絞り込み・列の表示切り替え・行の高さの変更ができる表。行を押すか Enter で onOpen を呼ぶ。 */
-export default function CsvGrid({ label, tools, noRows, onOpen, ...rest }) {
+export default function CsvGrid({ label, tools, noRows, onOpen, getRowClassName, ...rest }) {
   const [roomy, setRoomy] = useState(false);
   return (
     <div className="grid-host">
@@ -55,6 +55,10 @@ export default function CsvGrid({ label, tools, noRows, onOpen, ...rest }) {
           if (e.key === 'Enter') onOpen(row);
           if (e.key.startsWith('Arrow')) playSound('cursor');
         }}
+        getRowClassName={(params) => [
+          params.indexRelativeToCurrentPage % 2 ? 'is-even' : '',
+          getRowClassName?.(params) ?? '',
+        ].join(' ').trim()}
         showToolbar
         slots={{ toolbar: GridTools }}
         slotProps={{ toolbar: { children: tools, roomy, onRoomy: setRoomy } }}
