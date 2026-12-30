@@ -6,6 +6,9 @@ import { SOUND_SETS } from './sounds';
 
 const KEY = 'kisekae-csv:v2';
 
+export const NAME_MAX = 20;
+export const cleanName = (name) => (typeof name === 'string' ? name.trim().slice(0, NAME_MAX) : '');
+
 const validPart = (p) =>
   p && typeof p.id === 'string' && typeof p.label === 'string' && Object.hasOwn(PART_TYPES, p.type) &&
   (!PART_TYPES[p.type].hasSide || Object.hasOwn(SIDES, p.side));
@@ -44,6 +47,7 @@ export function loadPrefs() {
   return {
     look: sanitizeLook(saved?.look),
     font: FONTS.some((f) => f.id === saved?.font) ? saved.font : AUTO_FONT,
+    name: cleanName(saved?.name),
     character: saved?.character === null ? null : (CHARACTERS.find((c) => c.id === saved?.character) ?? CHARACTERS[0]).id,
     layout: sanitizeLayout(saved?.layout),
     sound: saved?.sound === true,

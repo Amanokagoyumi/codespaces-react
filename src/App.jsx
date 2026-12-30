@@ -3,12 +3,10 @@ import {
 } from '@bruceblay/materia-ui';
 import { ThemeProvider } from '@mui/material/styles';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { CHARACTERS } from './assets/characters';
-import ConfirmDialog from './components/ConfirmDialog';
 import DiffPart from './components/DiffPart';
 import FilePart from './components/FilePart';
-import LayoutEditor from './components/LayoutEditor';
-import PartGrid from './components/PartGrid';
 import RulesPart from './components/RulesPart';
 import SideDrawer from './components/SideDrawer';
 import SoundPicker from './components/SoundPicker';
@@ -40,16 +38,16 @@ const notify = (text, kind = 'info') => {
   toaster[kind](text);
 };
 
-const ROUTES = { view: 'CSVを見る', layout: 'レイアウト変更' };
-const readRoute = () => (window.location.hash === '#layout' ? 'layout' : 'view');
+const PAGES = { '/': 'CSVを見る', '/layout': 'レイアウト変更', '/user': 'ユーザー情報' };
 
+/** どの画面にも共通の枠。取り込んだCSVはここで持つので、画面を移っても消えない。 */
 export default function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [prefs, setPrefs] = useState(loadPrefs);
-  const { look, font, character, layout, sound, soundSet } = prefs;
+  const { look, font, name, character, layout, sound, soundSet } = prefs;
   const [theme, setTheme] = useState(readTheme);
-  const [route, setRoute] = useState(readRoute);
   const [draft, setDraft] = useState(null); // レイアウトの下書き。変更がなければ null
-  const [leaving, setLeaving] = useState(false);
   const [dressing, setDressing] = useState(false);
   const [files, setFiles] = useState(() => ({
     a: fromText('商品一覧_10月.csv', SAMPLE_A, { sample: true }),
@@ -78,22 +76,26 @@ export default function App() {
   }, [prefs]);
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
     // 部品の外に落としたファイルで、ページごと切り替わってしまうのを防ぐ
     const stop = (e) => e.preventDefault();
-    window.addEventListener('hashchange', onHash);
     window.addEventListener('dragover', stop);
     window.addEventListener('drop', stop);
     return () => {
-      window.removeEventListener('hashchange', onHash);
       window.removeEventListener('dragover', stop);
       window.removeEventListener('drop', stop);
     };
   }, []);
 
-  const go = (next) => {
-    window.location.hash = next;
-    setRoute(next);
+  useEffect(() => {
+    document.title = pathname === '/' || !PAGES[pathname] ? 'きせかえCSV' : `${PAGES[pathname]} | きせかえCSV`;
+  }, [pathname]);
+
+  /** 「保存」のボタンで確定する設定を保存し、結果を知らせる。 */
+  const save = (part, what) => {
+    const next = { ...prefs, ...part };
+    setPrefs(next);
+    if (savePrefs(next)) notify(`${what}を保存しました。`, 'success');
+    else notify('ブラウザに保存できませんでした。この画面を閉じるまでは、変更した内容で使えます。', 'error');
   };
 
   const a = useTable(files.a);
@@ -103,7 +105,7 @@ export default function App() {
     () => (chosenKeys ? chosenKeys.filter((k) => common.includes(k)) : suggestKeys(a, b)),
     [chosenKeys, common, a, b],
   );
-  const current = route === 'layout' ? draft ?? layout : layout;
+  const current = pathname === '/layout' ? draft ?? layout : layout;
   const needsDiff = current.parts.some((p) => p.type === 'diff' || p.type === 'summary');
   const diff = useMemo(() => (needsDiff ? diffTables(a, b, { keys, ...rules }) : null), [needsDiff, a, b, keys, rules]);
 
@@ -174,12 +176,15 @@ export default function App() {
         <div className="app">
           <header className="topbar">
             <Window className="brand">
-              {character && <Avatar size="sm"><AvatarImage src={CHARACTERS.find((c) => c.id === character).image} alt="" /></Avatar>}
               <h1>きせかえCSV</h1>
+              <Link to="/user" className="me" title="ユーザー情報を変更">
+                {character && <Avatar size="sm"><AvatarImage src={CHARACTERS.find((c) => c.id === character).image} alt="" /></Avatar>}
+                <span>{name || 'ゲスト'}</span>
+              </Link>
             </Window>
-            <Tabs value={route} onValueChange={(next) => (route === 'layout' && draft ? setLeaving(true) : go(next))}>
+            <Tabs value={pathname} onValueChange={(next) => navigate(next)}>
               <TabsList aria-label="画面">
-                {Object.entries(ROUTES).map(([id, name]) => <Tab key={id} value={id}>{name}</Tab>)}
+                {Object.entries(PAGES).map(([path, label]) => <Tab key={path} value={path}>{label}</Tab>)}
               </TabsList>
             </Tabs>
             <Window className="session">
@@ -191,27 +196,7 @@ export default function App() {
           </header>
 
           <main>
-            {route === 'layout' ? (
-              <LayoutEditor
-                draft={draft ?? layout}
-                dirty={draft !== null}
-                onDraft={(next) => setDraft(JSON.stringify(next) === JSON.stringify(layout) ? null : next)}
-                onDiscard={() => setDraft(null)}
-                onSave={() => {
-                  const next = { ...prefs, layout: draft };
-                  setPrefs(next);
-                  setDraft(null);
-                  if (savePrefs(next)) notify('レイアウトを保存しました。', 'success');
-                  else notify('ブラウザに保存できませんでした。この画面を閉じるまでは、変更した配置で使えます。', 'error');
-                }}
-                renderPart={renderPart}
-              />
-            ) : (
-              <>
-                <PartGrid layout={layout} renderPart={renderPart} />
-                {!layout.parts.length && <p className="empty">部品がありません。「レイアウト変更」から追加してください。</p>}
-              </>
-            )}
+            <Outlet context={{ prefs, save, draft, setDraft, renderPart }} />
           </main>
 
           <footer>CSVの中身はこのブラウザの中だけで処理します。送信も保存もしません。</footer>
@@ -221,28 +206,14 @@ export default function App() {
           <Wardrobe
             look={look}
             font={font}
-            character={character}
             onChange={(next) => {
               playSound('cursor');
               change(next);
             }}
           />
         </SideDrawer>
-        <ConfirmDialog
-          open={leaving}
-          title="未保存の変更があります"
-          cancel="編集に戻る"
-          confirm="破棄して移動"
-          onCancel={() => setLeaving(false)}
-          onConfirm={() => {
-            setLeaving(false);
-            setDraft(null);
-            go('view');
-          }}
-        >
-          このまま移動すると、レイアウトの変更は破棄されます。
-        </ConfirmDialog>
         <Toaster toaster={toaster} />
+        <ScrollRestoration />
       </ThemeProvider>
     </SoundProvider>
   );

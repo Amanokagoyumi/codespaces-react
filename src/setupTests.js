@@ -4,6 +4,8 @@
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
 
+if (typeof window !== 'undefined') window.scrollTo = () => {}; // jsdom では使えない
+
 // jsdom にないため、materia-ui が開け閉めの動きに使うものを補う
 if (typeof Element !== 'undefined') {
   Element.prototype.getAnimations ??= () => [];
