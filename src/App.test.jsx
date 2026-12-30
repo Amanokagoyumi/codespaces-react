@@ -100,11 +100,12 @@ test('書体とドット絵を選ぶと切り替わり、開き直しても残�
 test('効果音の種類を選ぶと、開き直しても残る', async () => {
   const user = userEvent.setup();
   const { unmount } = render(<App />);
-  await click(user, /^着せ替え/);
-  expect(screen.getByRole('radio', { name: 'オリジナル' })).toBeChecked();
-  await click(user, 'materia-ui', 'radio');
+  expect(screen.getByRole('button', { name: '切' })).toHaveAttribute('aria-pressed', 'true');
+  await click(user, 'materia-ui');
+  expect(screen.getByRole('button', { name: '切' })).toHaveAttribute('aria-pressed', 'false');
   unmount();
   render(<App />);
-  await click(user, /^着せ替え/);
-  expect(screen.getByRole('radio', { name: 'materia-ui' })).toBeChecked();
+  expect(screen.getByRole('button', { name: 'materia-ui' })).toHaveAttribute('aria-pressed', 'true');
+  await click(user, '切');
+  expect(screen.getByRole('button', { name: 'materia-ui' })).toHaveAttribute('aria-pressed', 'false');
 });
