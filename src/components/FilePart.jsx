@@ -10,21 +10,24 @@ export default function FilePart({ file, table, onFiles, onPaste, onChange }) {
 
   if (draft !== null) {
     return (
-      <form
-        className="stack fill"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onPaste(draft);
-          setDraft(null);
-        }}
-      >
+      // 埋め込みの枠の中ではフォームの送信が止められることがあるので、<form> は使わない
+      <div className="stack fill">
         <label htmlFor={`${id}-paste`}>CSVの文字、または表計算ソフトでコピーした表</label>
         <Textarea id={`${id}-paste`} className="grow" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
         <div className="row">
-          <Button type="submit" className="primary" disabled={!draft.trim()}>取り込む</Button>
+          <Button
+            className="primary"
+            disabled={!draft.trim()}
+            onClick={() => {
+              onPaste(draft);
+              setDraft(null);
+            }}
+          >
+            取り込む
+          </Button>
           <Button onClick={() => setDraft(null)}>やめる</Button>
         </div>
-      </form>
+      </div>
     );
   }
 
