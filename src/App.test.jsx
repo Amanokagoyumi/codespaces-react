@@ -1,7 +1,14 @@
+import { act, useState } from 'react';
 import { beforeEach, expect, test } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from './App';
+import { RouterProvider } from 'react-router/dom';
+import { createRouter } from './routes';
+
+const App = () => {
+  const [router] = useState(createRouter);
+  return <RouterProvider router={router} />;
+};
 
 const heading = (name) => screen.queryByRole('heading', { name });
 const click = (user, name, role = 'button') => user.click(screen.getByRole(role, { name }));
@@ -78,23 +85,19 @@ test('部品を足して設定を変え、保存すると、使う画面に反�
   expect(heading('在庫表')).toBeInTheDocument();
 });
 
-test('書体とドット絵を選ぶと切り替わり、開き直しても残る', async () => {
+test('書体を選ぶと切り替わり、開き直しても残る', async () => {
   const user = userEvent.setup();
   const fontOf = () => document.documentElement.style.getPropertyValue('--font');
-  const face = () => document.querySelector('.brand img');
   const { unmount } = render(<App />);
   expect(fontOf()).toContain('DotGothic16');
-  expect(face()).not.toBeNull();
   await click(user, /^着せ替え/);
   await click(user, '等幅', 'radio');
-  await click(user, 'ドット絵なし', 'radio');
   expect(fontOf()).toContain('M PLUS 1 Code');
   await click(user, '白', 'radio'); // 自分で選んだ書体は、見た目を変えても残る
   expect(fontOf()).toContain('M PLUS 1 Code');
   unmount();
   render(<App />);
   expect(fontOf()).toContain('M PLUS 1 Code');
-  expect(face()).toBeNull();
 });
 
 test('効果音の種類を選ぶと、開き直しても残る', async () => {
@@ -108,4 +111,49 @@ test('効果音の種類を選ぶと、開き直しても残る', async () => {
   expect(screen.getByRole('button', { name: 'materia-ui' })).toHaveAttribute('aria-pressed', 'true');
   await click(user, '切');
   expect(screen.getByRole('button', { name: 'materia-ui' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+const closed = () => waitFor(() => expect(document.querySelector('[role$=dialog]')).toBeNull());
+
+test('ユーザー情報を保存すると、画面の上に出て、開き直しても残る', async () => {
+  const user = userEvent.setup();
+  const { unmount } = render(<App />);
+  await click(user, 'ゲスト', 'link');
+  expect(window.location.hash).toBe('#/user');
+  expect(screen.getByRole('button', { name: '保存' })).toBeDisabled();
+  await user.type(screen.getByRole('textbox', { name: /^表示名/ }), ' 見本ユーザー ');
+  await click(user, 'アイコンなし', 'radio');
+  expect(screen.getByRole('link', { name: 'ゲスト' })).toBeInTheDocument(); // 保存するまでは反映しない
+  await click(user, '保存');
+  expect(screen.getByRole('link', { name: '見本ユーザー' }).querySelector('img')).toBeNull();
+  await click(user, 'CSVを見る', 'tab'); // 保存済みなので確認は出ない
+  expect(screen.getByRole('region', { name: '差分' })).toBeInTheDocument();
+  unmount();
+  render(<App />);
+  expect(screen.getByRole('link', { name: '見本ユーザー' })).toBeInTheDocument();
+});
+
+test('ユーザー情報が未保存なら、ブラウザの「戻る」でも確認し、破棄すると移動する', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await click(user, 'ユーザー情報', 'tab');
+  await user.type(screen.getByRole('textbox', { name: /^表示名/ }), '途中');
+  act(() => window.history.back());
+  await user.click(await screen.findByRole('button', { name: '編集に戻る' }));
+  await closed();
+  expect(screen.getByRole('textbox', { name: /^表示名/ })).toHaveValue('途中');
+  act(() => window.history.back());
+  await user.click(await screen.findByRole('button', { name: '破棄して移動' }));
+  await closed();
+  expect(await screen.findByRole('region', { name: '差分' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'ゲスト' })).toBeInTheDocument();
+});
+
+test('画面のアドレスを直接開ける。前の形のアドレスも使え、ない画面なら最初の画面を出す', async () => {
+  for (const [hash, tab] of [['#/layout', 'レイアウト変更'], ['#layout', 'レイアウト変更'], ['#/user', 'ユーザー情報'], ['#/none', 'CSVを見る']]) {
+    window.location.hash = hash;
+    const { unmount } = render(<App />);
+    expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeInTheDocument();
+    unmount();
+  }
 });
