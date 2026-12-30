@@ -18,6 +18,13 @@ test('materia-ui の画像・書体・音を、すべて取り除く', () => {
   }
 });
 
+test('付属の音は、残すように頼んだときだけ残る', () => {
+  const js = read('index.js');
+  const kept = cleanJs(js, true);
+  for (const mark of marksOf(js)) expect(kept).toContain(mark);
+  expect(kept).toContain('"cursor":"UklGR');
+});
+
 test('音の長さは、音符の終わりまで', () => {
   const wav = Buffer.from(toWav([[440, 0, 0.1], [880, 0.1, 0.1]]), 'base64');
   expect(wav.length).toBe(44 + 2205);

@@ -21,6 +21,7 @@ import { resolveFont } from './lib/fonts';
 import { loadPrefs, savePrefs } from './lib/prefs';
 import { SAMPLE_A, SAMPLE_B } from './lib/sample';
 import { findSkin } from './lib/skins';
+import { selectSounds } from './lib/sounds';
 import { readTheme } from './lib/theme';
 
 const fromText = (name, text, extra) => ({ name, text, hasHeader: true, encoding: 'auto', ...extra });
@@ -44,7 +45,7 @@ const readRoute = () => (window.location.hash === '#layout' ? 'layout' : 'view')
 
 export default function App() {
   const [prefs, setPrefs] = useState(loadPrefs);
-  const { look, font, character, layout, sound } = prefs;
+  const { look, font, character, layout, sound, soundSet } = prefs;
   const [theme, setTheme] = useState(readTheme);
   const [route, setRoute] = useState(readRoute);
   const [draft, setDraft] = useState(null); // レイアウトの下書き。変更がなければ null
@@ -69,6 +70,8 @@ export default function App() {
     // 書体が読み込めなくても、代わりの書体で表示できる
     load?.().catch(() => {});
   }, [look, font]);
+
+  useLayoutEffect(() => selectSounds(soundSet), [soundSet]);
 
   useEffect(() => {
     savePrefs(prefs);
@@ -219,6 +222,7 @@ export default function App() {
             look={look}
             font={font}
             character={character}
+            soundSet={soundSet}
             onChange={(next) => {
               playSound('cursor');
               change(next);

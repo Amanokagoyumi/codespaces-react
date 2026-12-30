@@ -2,12 +2,13 @@ import { Avatar, AvatarImage, RadioGroup, RadioGroupItem } from '@bruceblay/mate
 import { CHARACTERS } from '../assets/characters';
 import { AUTO_FONT, FONTS } from '../lib/fonts';
 import { SKINS } from '../lib/skins';
+import { SOUND_SETS, selectSounds } from '../lib/sounds';
 
 const FONT_CHOICES = [{ id: AUTO_FONT, name: '見た目に合わせる' }, ...FONTS];
 const CHARACTER_CHOICES = [{ id: null }, ...CHARACTERS];
 
 /** 着せ替えの一覧。見本は実際の data-skin / data-tone で描くので、本体と必ず同じ見た目になる。 */
-export default function Wardrobe({ look, font, character, onChange }) {
+export default function Wardrobe({ look, font, character, soundSet, onChange }) {
   return (
     <div className="stack">
       {SKINS.map((skin) => (
@@ -59,6 +60,20 @@ export default function Wardrobe({ look, font, character, onChange }) {
           ))}
         </div>
       </fieldset>
+      {SOUND_SETS.length > 1 && (
+        <fieldset>
+          <legend>効果音の種類</legend>
+          <RadioGroup aria-label="効果音の種類" value={soundSet} onValueChange={(next) => onChange({ soundSet: next })}>
+            {SOUND_SETS.map((s) => (
+              // 部品は onValueChange より先に音を鳴らすので、押した時点で切り替えて、選んだほうの音を聞かせる
+              <div key={s.id} onClickCapture={() => selectSounds(s.id)}>
+                <RadioGroupItem value={s.id}>{s.name}</RadioGroupItem>
+              </div>
+            ))}
+          </RadioGroup>
+          <p className="muted">画面の上の「効果音」が「入」のときに鳴ります。</p>
+        </fieldset>
+      )}
     </div>
   );
 }

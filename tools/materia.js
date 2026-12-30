@@ -2,7 +2,7 @@
  * materia-ui の部品だけを使い、同梱の素材を成果物に入れないための Vite プラグイン。
  *   画像 … 外す。代わりの図形は styles/materia.css で渡す
  *   書体 … 外す（Reactor7 は非営利限定）。書体は lib/fonts.js で選ぶ
- *   音   … 下の音符から作った音に差し替える
+ *   音   … 下の音符から作った音に差し替える。手元の開発サーバーでだけ、付属の音も選べるように残す
  * 素材が残っていたら、ビルドを失敗させる。
  */
 const PACKAGE = '@bruceblay/materia-ui/dist/';
@@ -56,10 +56,31 @@ export function cleanCss(css) {
   return css.replace(FONT_FACE, '').replace(IMAGE, 'none');
 }
 
-export function cleanJs(js) {
-  if (!SOUNDS.test(js)) throw new Error('materia-ui の音のデータが見つかりません。tools/materia.js を見直してください。');
+// 音のデータを種類ごとに持ち、selectSounds で切り替える。読み込んだ音も種類ごとに覚えるので、切り替えの途中でも混ざらない
+const SWITCHER = `
+var soundSets = Object.fromEntries(Object.entries(SOUND_SETS).map(([id, data]) => [id, { data, buffers: new Map(), pending: new Map() }]));
+var currentSounds = soundSets.own;
+var SOUND_MP3_BASE64 = currentSounds.data; // 名前の一覧にだけ使う
+var soundSetIds = Object.keys(SOUND_SETS);
+function selectSounds(id) {
+  currentSounds = soundSets[id] ?? soundSets.own;
+  bufferCache = currentSounds.buffers;
+}
+export { selectSounds, soundSetIds };`;
+const LOADER = /function loadBuffer\(ctx, name\) \{/;
+const CACHES = /var bufferCache = [^;]*;\s*var pendingDecodes = [^;]*;/;
+
+/** keepSounds が真なら、付属の音も「materia」として選べるように残す。 */
+export function cleanJs(js, keepSounds = false) {
+  if (![SOUNDS, LOADER, CACHES].every((part) => part.test(js))) {
+    throw new Error('materia-ui の音のしくみが変わっています。tools/materia.js を見直してください。');
+  }
   const sounds = Object.fromEntries(Object.entries(NOTES).map(([name, notes]) => [name, toWav(notes)]));
-  return js.replace(SOUNDS, `var SOUND_MP3_BASE64 = ${JSON.stringify(sounds)};`);
+  const original = js.match(SOUNDS)[0].replace(/^var SOUND_MP3_BASE64 = |;$/g, '');
+  return js
+    .replace(SOUNDS, () => `var SOUND_SETS = { own: ${JSON.stringify(sounds)}${keepSounds ? `, materia: ${original}` : ''} };${SWITCHER}`)
+    .replace(CACHES, 'var bufferCache = soundSets.own.buffers;')
+    .replace(LOADER, '$&\n  const { data: SOUND_MP3_BASE64, buffers: bufferCache, pending: pendingDecodes } = currentSounds;');
 }
 
 /** 同梱の素材を見分けるための断片。 */
@@ -70,16 +91,21 @@ export const marksOf = (code) => [
 
 export default function materia() {
   const marks = new Set();
+  let serving = false;
   return {
     name: 'materia-without-assets',
     enforce: 'pre',
     // 先にまとめられると transform を通らないので、開発サーバーでもそのまま読む
     config: () => ({ optimizeDeps: { exclude: ['@bruceblay/materia-ui'] } }),
+    // 付属の音を残すのは、手元の開発サーバーとテストだけ。ビルドには入れない
+    configResolved({ command }) {
+      serving = command === 'serve';
+    },
     transform(code, id) {
       if (!id.includes(PACKAGE)) return null;
       marksOf(code).forEach((mark) => marks.add(mark));
       if (/\.css($|\?)/.test(id)) return { code: cleanCss(code), map: null };
-      return /index\.js($|\?)/.test(id) ? { code: cleanJs(code), map: null } : null;
+      return /index\.js($|\?)/.test(id) ? { code: cleanJs(code, serving), map: null } : null;
     },
     generateBundle(_, bundle) {
       for (const [name, file] of Object.entries(bundle)) {

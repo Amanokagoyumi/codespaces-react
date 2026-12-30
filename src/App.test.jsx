@@ -96,3 +96,15 @@ test('書体とドット絵を選ぶと切り替わり、開き直しても残�
   expect(fontOf()).toContain('M PLUS 1 Code');
   expect(face()).toBeNull();
 });
+
+test('効果音の種類を選ぶと、開き直しても残る', async () => {
+  const user = userEvent.setup();
+  const { unmount } = render(<App />);
+  await click(user, /^着せ替え/);
+  expect(screen.getByRole('radio', { name: 'オリジナル' })).toBeChecked();
+  await click(user, 'materia-ui', 'radio');
+  unmount();
+  render(<App />);
+  await click(user, /^着せ替え/);
+  expect(screen.getByRole('radio', { name: 'materia-ui' })).toBeChecked();
+});

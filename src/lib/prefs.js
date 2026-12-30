@@ -2,6 +2,7 @@ import { CHARACTERS } from '../assets/characters';
 import { AUTO_FONT, FONTS } from './fonts';
 import { COLS, DEFAULT_LAYOUT, PART_TYPES, SIDES, plainLayouts } from './parts';
 import { SKINS } from './skins';
+import { SOUND_SETS } from './sounds';
 
 const KEY = 'kisekae-csv:v2';
 
@@ -46,6 +47,7 @@ export function loadPrefs() {
     character: saved?.character === null ? null : (CHARACTERS.find((c) => c.id === saved?.character) ?? CHARACTERS[0]).id,
     layout: sanitizeLayout(saved?.layout),
     sound: saved?.sound === true,
+    soundSet: (SOUND_SETS.find((s) => s.id === saved?.soundSet) ?? SOUND_SETS[0]).id,
   };
 }
 

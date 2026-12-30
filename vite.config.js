@@ -11,5 +11,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
+    // tools/materia.js を通したものでテストする
+    server: { deps: { inline: ['@bruceblay/materia-ui'] } },
   },
 });
