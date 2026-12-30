@@ -8,6 +8,7 @@ if (typeof window !== 'undefined') window.scrollTo = () => {}; // jsdom では�
 
 // jsdom にないため、materia-ui が開け閉めの動きに使うものを補う
 if (typeof Element !== 'undefined') {
+  HTMLImageElement.prototype.decode ??= async () => {};
   Element.prototype.getAnimations ??= () => [];
   globalThis.CSS ??= {};
   CSS.supports ??= () => false;

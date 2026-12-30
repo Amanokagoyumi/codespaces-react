@@ -138,6 +138,8 @@ ins { font-weight: 700; text-decoration: none; }
 .face:has(:checked) { outline: 3px solid var(--accent); outline-offset: 1px; }
 .face:has(:focus-visible) { outline: 3px dashed var(--accent); outline-offset: 1px; }
 
+.import-icon { margin: 12px 0 6px; }
+
 /* レイアウト変更 */
 .editor { display: flex; flex-direction: column; gap: 14px; }
 .mako-window.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }

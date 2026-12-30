@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../assets/characters';
 import { AUTO_FONT, FONTS } from './fonts';
+import { OWN_ICON, cleanIcon } from './icon';
 import { COLS, DEFAULT_LAYOUT, PART_TYPES, SIDES, plainLayouts } from './parts';
 import { SKINS } from './skins';
 import { SOUND_SETS } from './sounds';
@@ -37,6 +38,11 @@ export function sanitizeLook(saved) {
   return { skin: skin.id, tone: tone.id };
 }
 
+function sanitizeCharacter(saved, ownIcon) {
+  if (saved === null || (saved === OWN_ICON && ownIcon)) return saved;
+  return (CHARACTERS.find((c) => c.id === saved) ?? CHARACTERS[0]).id;
+}
+
 export function loadPrefs() {
   let saved = null;
   try {
@@ -44,11 +50,13 @@ export function loadPrefs() {
   } catch {
     // 保存が使えない、または壊れているときは初期設定で開く
   }
+  const ownIcon = cleanIcon(saved?.ownIcon);
   return {
     look: sanitizeLook(saved?.look),
     font: FONTS.some((f) => f.id === saved?.font) ? saved.font : AUTO_FONT,
     name: cleanName(saved?.name),
-    character: saved?.character === null ? null : (CHARACTERS.find((c) => c.id === saved?.character) ?? CHARACTERS[0]).id,
+    character: sanitizeCharacter(saved?.character, ownIcon),
+    ownIcon,
     layout: sanitizeLayout(saved?.layout),
     sound: saved?.sound === true,
     soundSet: (SOUND_SETS.find((s) => s.id === saved?.soundSet) ?? SOUND_SETS[0]).id,

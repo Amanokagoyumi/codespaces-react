@@ -1,10 +1,9 @@
 import {
-  Avatar, AvatarImage, Button, SoundProvider, Tab, Tabs, TabsList, Toaster, Window, createToaster, playSound,
+  Button, SoundProvider, Tab, Tabs, TabsList, Toaster, Window, createToaster, playSound,
 } from '@bruceblay/materia-ui';
 import { ThemeProvider } from '@mui/material/styles';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
-import { CHARACTERS } from './assets/characters';
 import DiffPart from './components/DiffPart';
 import FilePart from './components/FilePart';
 import RulesPart from './components/RulesPart';
@@ -12,10 +11,12 @@ import SideDrawer from './components/SideDrawer';
 import SoundPicker from './components/SoundPicker';
 import SummaryPart from './components/SummaryPart';
 import TablePart from './components/TablePart';
+import UserIcon from './components/UserIcon';
 import Wardrobe from './components/Wardrobe';
 import { decodeBytes, parseCsv } from './lib/csv';
 import { diffTables, suggestKeys } from './lib/diff';
 import { resolveFont } from './lib/fonts';
+import { OWN_ICON, iconSrc } from './lib/icon';
 import { loadPrefs, savePrefs } from './lib/prefs';
 import { SAMPLE_A, SAMPLE_B } from './lib/sample';
 import { findSkin } from './lib/skins';
@@ -45,7 +46,7 @@ export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [prefs, setPrefs] = useState(loadPrefs);
-  const { look, font, name, character, layout, sound, soundSet } = prefs;
+  const { look, font, name, character, ownIcon, layout, sound, soundSet } = prefs;
   const [theme, setTheme] = useState(readTheme);
   const [draft, setDraft] = useState(null); // レイアウトの下書き。変更がなければ null
   const [dressing, setDressing] = useState(false);
@@ -178,7 +179,7 @@ export default function App() {
             <Window className="brand">
               <h1>きせかえCSV</h1>
               <Link to="/user" className="me" title="ユーザー情報を変更">
-                {character && <Avatar size="sm"><AvatarImage src={CHARACTERS.find((c) => c.id === character).image} alt="" /></Avatar>}
+                {character && <UserIcon src={iconSrc(character, ownIcon)} own={character === OWN_ICON} />}
                 <span>{name || 'ゲスト'}</span>
               </Link>
             </Window>
