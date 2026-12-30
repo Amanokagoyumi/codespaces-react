@@ -1,10 +1,11 @@
+import { Button, Checkbox } from '@bruceblay/materia-ui';
 const RULES = [
   { id: 'trim', label: '前後の空白のちがいを無視' },
   { id: 'ignoreCase', label: '大文字と小文字のちがいを無視' },
   { id: 'ignoreWidth', label: '全角と半角のちがいを無視' },
 ];
 
-export default function RulesPanel({ common, keys, onKeys, rules, onRules, onSwap }) {
+export default function RulesPart({ common, keys, onKeys, rules, onRules, onSwap }) {
   const toggle = (name) => onKeys(keys.includes(name) ? keys.filter((k) => k !== name) : [...keys, name]);
   return (
     <div className="stack">
@@ -12,10 +13,7 @@ export default function RulesPanel({ common, keys, onKeys, rules, onRules, onSwa
         <legend>同じ行とみなす列（キー）</legend>
         <div className="chips">
           {common.map((name) => (
-            <label key={name} className="chip">
-              <input type="checkbox" checked={keys.includes(name)} onChange={() => toggle(name)} />
-              {name}
-            </label>
+            <Checkbox key={name} className="chip" checked={keys.includes(name)} onCheckedChange={() => toggle(name)}>{name}</Checkbox>
           ))}
         </div>
         <p className="muted">
@@ -27,13 +25,10 @@ export default function RulesPanel({ common, keys, onKeys, rules, onRules, onSwa
       <fieldset>
         <legend>細かいちがいの扱い</legend>
         {RULES.map((r) => (
-          <label key={r.id} className="check">
-            <input type="checkbox" checked={rules[r.id]} onChange={(e) => onRules({ ...rules, [r.id]: e.target.checked })} />
-            {r.label}
-          </label>
+          <div key={r.id}><Checkbox checked={rules[r.id]} onCheckedChange={(on) => onRules({ ...rules, [r.id]: on })}>{r.label}</Checkbox></div>
         ))}
       </fieldset>
-      <div><button type="button" onClick={onSwap}>新旧を入れ替える</button></div>
+      <div><Button onClick={onSwap}>新旧を入れ替える</Button></div>
     </div>
   );
 }

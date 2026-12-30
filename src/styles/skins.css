@@ -2,12 +2,31 @@
  * 着せ替えの定義。
  * :root だけでなく、着せ替え一覧の小さな見本 (.mini) にも同じ属性をつけて使う。
  * 新しい見た目は、ここに変数の組を足し、lib/skins.js に名前を足せば増やせる。
+ * --panel-solid は --panel の代わりに使える単色。表などの部品が色の計算に使う。
+ *
+ * 明るい配色は、デジタル庁デザインシステムのカラートークン（@digital-go-jp/design-tokens、MIT）の値を元にしている。
+ * RPGウィンドウの窓の色は materia-ui のまま。着せ替えで変えるのは、表のまわりと、差分の色だけにする。
  */
+
+/* ---- 表のまわりと差分の色。見た目ごとの色から計算し、必要なものだけ下で上書きする ---- */
+[data-skin] {
+  --grid-tint: var(--accent);
+  --grid-head: color-mix(in srgb, var(--grid-tint) 14%, var(--surface));
+  --grid-head-ink: var(--ink);
+  --grid-stripe: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  --grid-hover: color-mix(in srgb, var(--grid-tint) 16%, var(--surface));
+  --grid-selected: color-mix(in srgb, var(--grid-tint) 26%, var(--surface));
+  /* 明るい配色 */
+  --add: #c2e5d1; --add-ink: #0c472a; --del: #ffdada; --del-ink: #a90000; --chg: #fff0b3; --chg-ink: #604b00; --same: #e6e6e6; --same-ink: #4d4d4d;
+}
+/* 暗い配色。同じ色みの窓に重なる翡翠の追加・紅の削除・金の変更は、下で明るめにしている */
+[data-skin='quest'], [data-skin='plain']:is([data-tone='night'], [data-tone='blueprint']), [data-skin='book']:is([data-tone='ai'], [data-tone='sumi']) {
+  --add: #1d5439; --add-ink: #98f8b4; --del: #6b2630; --del-ink: #ffcaca; --chg: #5e4f26; --chg-ink: #ffe98c;
+}
 
 /* ---- 標準 ---- */
 [data-skin='plain'] {
-  --font: system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
-  --font-head: var(--font);
+  --panel-solid: var(--surface);
   --radius: 0px;
   --control-radius: 2px;
   --panel-border: 0 solid transparent;
@@ -19,57 +38,64 @@
 }
 [data-skin='plain'][data-tone='white'] {
   color-scheme: light;
-  --page: #e9edf0; --page-ink: #14171a;
-  --panel: #ffffff; --surface: #ffffff; --ink: #14171a; --muted: #565d64; --line: #d5dade;
-  --field: #ffffff; --field-ink: #14171a; --field-line: #7d868e;
-  --accent: #0a4fd6; --accent-ink: #ffffff;
-  --add: #d3f1dd; --add-ink: #0c5a2b; --del: #fbdcd9; --del-ink: #96200f; --chg: #fff0bf; --chg-ink: #6d4a00; --same: #e4e8eb; --same-ink: #4a5157;
+  --page: #f2f2f2; --page-ink: #1a1a1a;
+  --panel: #ffffff; --surface: #ffffff; --ink: #1a1a1a; --muted: #4d4d4d; --line: #cccccc;
+  --field: #ffffff; --field-ink: #1a1a1a; --field-line: #666666;
+  --accent: #0017c1; --accent-ink: #ffffff;
+  --grid-head: #e6e6e6; --grid-stripe: #f2f2f2; --grid-hover: #e8f1fe; --grid-selected: #d9e6ff;
 }
 [data-skin='plain'][data-tone='night'] {
   color-scheme: dark;
-  --page: #0c0e10; --page-ink: #eef1f3;
-  --panel: #1a1d20; --surface: #1a1d20; --ink: #eef1f3; --muted: #a5adb4; --line: #343a40;
-  --field: #0f1113; --field-ink: #eef1f3; --field-line: #6d767e;
-  --accent: #8ab4ff; --accent-ink: #0a1730;
-  --add: #12402a; --add-ink: #a6efc3; --del: #4d1d18; --del-ink: #ffc0b8; --chg: #473708; --chg-ink: #ffe08a; --same: #2b3035; --same-ink: #c0c7cd;
+  --page: #07090f; --page-ink: #eef3fc;
+  --panel: #0e121c; --surface: #0e121c; --ink: #eef3fc; --muted: #9aa8c4; --line: #363c49;
+  --field: #1a1e28; --field-ink: #eef3fc; --field-line: #6f7d98;
+  --accent: #78c8ff; --accent-ink: #060a14; --grid-head-ink: #e2eeff;
+  --same: #262d3b; --same-ink: #cfdaf0;
 }
 [data-skin='plain'][data-tone='blueprint'] {
   color-scheme: dark;
-  --panel-border: 1px solid #8fb9ea; --panel-shadow: none;
-  --page: #0d3b78; --page-ink: #f2f8ff;
-  --panel: #0f4488; --surface: #0f4488; --ink: #f2f8ff; --muted: #c3dbf6; --line: #3f74b5;
-  --field: #0b3269; --field-ink: #f2f8ff; --field-line: #8fb9ea;
-  --accent: #ffffff; --accent-ink: #0d3b78;
-  --add: #0c5a5a; --add-ink: #b9fbe6; --del: #6b2645; --del-ink: #ffd3dc; --chg: #5b5320; --chg-ink: #fff0a6; --same: #2a5c9c; --same-ink: #e0eefc;
+  --panel-border: 1px solid #97d3ff; --panel-shadow: none;
+  --page: #00316a; --page-ink: #f0f9ff;
+  --panel: #00428c; --surface: #00428c; --ink: #f0f9ff; --muted: #c0e4ff; --line: #0877d7;
+  --field: #00234b; --field-ink: #f0f9ff; --field-line: #97d3ff;
+  --accent: #ffffff; --accent-ink: #00316a; --grid-tint: #57b8ff;
+  --same: #0055ad; --same-ink: #f0f9ff;
 }
 
 /* ---- RPGウィンドウ ---- */
 [data-skin='quest'] {
+  --panel-solid: var(--surface);
   color-scheme: dark;
-  --font: 'DotGothic16', 'Osaka-Mono', 'MS Gothic', monospace;
-  --font-head: var(--font);
-  --radius: 8px;
+  --radius: 6px;
   --control-radius: 4px;
-  --panel-border: 3px solid #e8e8ee;
-  --panel-shadow: 0 0 0 1px #55555f, inset 0 0 0 1px #55555f;
+  --panel:
+    radial-gradient(ellipse 95% 95% at 0% 0%, var(--mako-win-tl), transparent 74%),
+    radial-gradient(ellipse 95% 95% at 100% 0%, var(--mako-win-tr), transparent 74%),
+    radial-gradient(ellipse 95% 95% at 0% 100%, var(--mako-win-bl), transparent 74%),
+    linear-gradient(135deg, var(--mako-win-tl), var(--mako-win-br));
+  --panel-border: 2px solid var(--mako-border-light);
+  --panel-shadow: inset 0 0 0 1px var(--mako-border-mid), inset 0 0 0 2px var(--mako-border-inner), 0 0 0 1px var(--mako-border-slope), 0 0 0 2px var(--mako-border-outer);
   --button-shadow: none;
   --head-bg: transparent;
-  --head-ink: #ffffff;
+  --head-ink: #7ce4f8;
   --head-pad: 10px 14px 6px;
   --page: #08080c; --page-ink: #ffffff;
   --ink: #ffffff; --field-ink: #ffffff; --field-line: #b9bdd6;
   --accent: #ffe66b; --accent-ink: #1c1a08;
-  --add: #0b5a45; --add-ink: #b4ffdc; --del: #6b1a35; --del-ink: #ffcbd6; --chg: #5f4a0a; --chg-ink: #ffec9c;
+  --grid-head: color-mix(in srgb, #ffffff 14%, var(--surface)); --grid-head-ink: #a5ecfb;
 }
-[data-skin='quest'][data-tone='indigo'] { --panel: linear-gradient(160deg, #2a3cc0, #0b1150 75%); --surface: #141e74; --muted: #c5ccf5; --line: #4553b8; --field: #0a0f42; --same: #303c9a; --same-ink: #dfe4ff; }
-[data-skin='quest'][data-tone='jade'] { --panel: linear-gradient(160deg, #11705f, #04261f 75%); --surface: #084538; --muted: #cdeee4; --line: #2f7f6c; --field: #03211b; --same: #1c6353; --same-ink: #dcfaf1; }
-[data-skin='quest'][data-tone='crimson'] { --panel: linear-gradient(160deg, #96233f, #2d0612 75%); --surface: #55101f; --muted: #f2c8d1; --line: #974055; --field: #29050f; --same: #7a2b3e; --same-ink: #ffe4ea; }
+[data-skin='quest'][data-tone='indigo'] { --mako-win-tl: #0000b0; --mako-win-tr: #000080; --mako-win-bl: #000050; --mako-win-br: #000020; --surface: #00004c; --muted: #c5ccf5; --line: #5b63c8; --field: #000030; --same: #26309a; --same-ink: #dfe4ff; }
+[data-skin='quest'][data-tone='jade'] { --mako-win-tl: #007458; --mako-win-tr: #005442; --mako-win-bl: #003428; --mako-win-br: #001812; --surface: #003a2c; --muted: #cdeee4; --line: #2f8a70; --field: #001c14; --add: #1c7347; --add-ink: #dcffe8; --same: #145c48; --same-ink: #dcfaf1; }
+[data-skin='quest'][data-tone='crimson'] { --mako-win-tl: #941628; --mako-win-tr: #6e1020; --mako-win-bl: #440814; --mako-win-br: #20040a; --surface: #4a0a16; --muted: #f2c8d1; --line: #a04858; --field: #24040a; --del: #a02c46; --del-ink: #ffe6ea; --same: #742434; --same-ink: #ffe4ea; }
+
+[data-skin='quest'][data-tone='violet'] { --mako-win-tl: #5c1c94; --mako-win-tr: #421270; --mako-win-bl: #280a48; --mako-win-br: #120424; --surface: #2c0c50; --muted: #e2cdf6; --line: #7e50ae; --field: #140428; --same: #4e2a78; --same-ink: #f3e8ff; }
+[data-skin='quest'][data-tone='midnight'] { --mako-win-tl: #242636; --mako-win-tr: #181a26; --mako-win-bl: #10121c; --mako-win-br: #06070c; --surface: #12141f; --muted: #cbcfdf; --line: #555a72; --field: #07080e; --same: #343850; --same-ink: #eceef8; }
+[data-skin='quest'][data-tone='gold'] { --mako-win-tl: #7d5b0e; --mako-win-tr: #684a0c; --mako-win-bl: #402c06; --mako-win-br: #1e1402; --surface: #412d06; --muted: #f3e0b4; --line: #94742e; --field: #1e1402; --chg: #836308; --chg-ink: #fff6c4; --same: #61481a; --same-ink: #fff3d6; }
 
 /* ---- 画集 ---- */
 [data-skin='book'] {
+  --panel-solid: var(--surface);
   color-scheme: light;
-  --font: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --font-head: var(--font);
   --radius: 1px;
   --control-radius: 1px;
   --panel-border: 1px solid var(--line);
@@ -78,19 +104,36 @@
   --head-bg: transparent;
   --head-ink: var(--ink);
   --head-pad: 12px 16px 6px;
-  --ink: #2a2328; --page-ink: #2a2328; --muted: #62565c; --field-ink: #2a2328; --field-line: #85777d;
+  --ink: #1a1a1a; --page-ink: #1a1a1a; --muted: #4d4d4d; --field: #ffffff; --field-ink: #1a1a1a; --field-line: #767676;
   --accent-ink: #ffffff;
-  --add: #d5e4c8; --add-ink: #34521f; --del: #f0d2c8; --del-ink: #8a2c1a; --chg: #f3e2ab; --chg-ink: #644609;
 }
-[data-skin='book'][data-tone='washi'] { --page: #e6dcc6; --panel: #f8f2e2; --surface: #f8f2e2; --line: #b9a988; --field: #fdfaf0; --accent: #34508a; --same: #e8dfca; --same-ink: #584c3a; }
-[data-skin='book'][data-tone='sakura'] { --page: #ecd3d6; --panel: #fcf2f1; --surface: #fcf2f1; --line: #cda3aa; --field: #fffafa; --accent: #94365a; --same: #f0dfe0; --same-ink: #5e4a4f; }
-[data-skin='book'][data-tone='wakakusa'] { --page: #cfdbb9; --panel: #f4f7e8; --surface: #f4f7e8; --line: #9dac80; --field: #fbfdf4; --accent: #2f5f52; --same: #e2e8d0; --same-ink: #4a523a; }
+[data-skin='book'][data-tone='washi'] {
+  --page: #e8e1c5; --panel: #fbf5e0; --surface: #fbf5e0; --line: #c5ba92; --accent: #00118f; --grid-tint: #927200;
+}
+[data-skin='book'][data-tone='sakura'] {
+  --page: #ead1d1; --panel: #fdeeee; --surface: #fdeeee; --line: #c79b9b; --accent: #8b008b;
+}
+[data-skin='book'][data-tone='wakakusa'] {
+  --page: #d2e1bf; --panel: #ebfad9; --surface: #ebfad9; --line: #a3b28d; --accent: #0c472a; --grid-tint: #507500;
+}
+
+[data-skin='book'][data-tone='ai'] {
+  color-scheme: dark;
+  --page: #0c1740; --page-ink: #f8f4ea; --panel: #1c3274; --surface: #1c3274; --ink: #f8f4ea; --muted: #cfd8ee; --line: #5a74ac;
+  --field: #101e52; --field-ink: #f8f4ea; --field-line: #98b0dc; --accent: #e5c158; --accent-ink: #1a160c; --head-ink: #f0d072; --grid-head-ink: #f0d072;
+  --same: #30488c; --same-ink: #f8f4ea;
+}
+[data-skin='book'][data-tone='sumi'] {
+  color-scheme: dark;
+  --page: #16141c; --page-ink: #f8f4ea; --panel: #2c2c3a; --surface: #2c2c3a; --ink: #f8f4ea; --muted: #cfc8bc; --line: #6a6a80;
+  --field: #1c1c28; --field-ink: #f8f4ea; --field-line: #8c8ca0; --accent: #e5c158; --accent-ink: #1a160c; --head-ink: #f0d072; --grid-head-ink: #f0d072;
+  --same: #454558; --same-ink: #f8f4ea;
+}
 
 /* ---- レトロPC ---- */
 [data-skin='retro'] {
+  --panel-solid: var(--panel);
   color-scheme: light;
-  --font: 'DotGothic16', 'MS UI Gothic', 'Osaka', sans-serif;
-  --font-head: var(--font);
   --radius: 0px;
   --control-radius: 0px;
   --bevel: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #3a3a3a, inset -2px -2px 0 #8a8a8a;
@@ -99,11 +142,17 @@
   --button-shadow: var(--bevel);
   --head-ink: #ffffff;
   --head-pad: 5px 8px;
-  --ink: #111111; --muted: #444444; --line: #a5a5a5;
-  --field: #ffffff; --field-ink: #111111; --field-line: #5a5a5a;
+  --surface: #ffffff; --ink: #1a1a1a; --muted: #4d4d4d; --line: #b3b3b3;
+  --field: #ffffff; --field-ink: #1a1a1a; --field-line: #666666;
+  --grid-head: var(--panel);
   --accent-ink: #ffffff; --page-ink: #ffffff;
-  --add: #c2f0c2; --add-ink: #0b4f0b; --del: #ffd0d0; --del-ink: #8c0000; --chg: #fff3a8; --chg-ink: #5c4300; --same: #dcdcdc; --same-ink: #3a3a3a;
 }
-[data-skin='retro'][data-tone='teal'] { --page: #006d6d; --panel: #c6c6c6; --surface: #ffffff; --head-bg: #00007c; --accent: #00007c; }
-[data-skin='retro'][data-tone='plum'] { --page: #57306b; --panel: #cdc6d1; --surface: #ffffff; --head-bg: #7a1f6d; --accent: #7a1f6d; }
-[data-skin='retro'][data-tone='sand'] { --page: #6f5a36; --panel: #d6cdb8; --surface: #fffdf6; --head-bg: #2f5a4a; --accent: #2f5a4a; }
+[data-skin='retro'][data-tone='teal'] {
+  --page: #006173; --panel: #cccccc; --head-bg: #000071; --accent: #000071;
+}
+[data-skin='retro'][data-tone='plum'] {
+  --page: #30016c; --panel: #cdc7d5; --head-bg: #6c006c; --accent: #6c006c;
+}
+[data-skin='retro'][data-tone='sand'] {
+  --page: #604b00; --panel: #d5d0be; --head-bg: #0c472a; --accent: #0c472a;
+}

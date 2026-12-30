@@ -1,0 +1,88 @@
+/*
+ * materia-ui と着せ替えのつなぎ。
+ * materia-ui の変数に着せ替えの色を渡し、同梱の画像の代わりに自作の図形を渡す（画像の除去は tools/materia.js）。
+ */
+[data-skin] {
+  --mako-font: var(--font);
+  --mako-font-pixel: var(--font);
+  --mako-font-num: var(--font);
+  --mako-font-size: 15px;
+  --mako-line-height: 1.5;
+  --mako-text-shadow: none;
+  --mako-ground: var(--page);
+  --mako-radius: var(--radius);
+  --mako-ink: var(--ink);
+  --mako-ink-label: var(--ink);
+  --mako-ink-label-hi: var(--ink);
+  --mako-ink-muted: var(--muted);
+  --mako-ink-yellow: var(--chg-ink);
+  --mako-ink-red: var(--del-ink);
+  --mako-ink-green: var(--add-ink);
+  --mako-cursor-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 35 22'%3E%3Cpath d='M15 4l14 7-14 7z' fill='%23ffe66b' stroke='%231c1a08' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mako-slot-single-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='2' width='24' height='24' rx='4' fill='%23fff' stroke='%23666c80' stroke-width='3'/%3E%3C/svg%3E");
+  --mako-orb-magic-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19'%3E%3Cpath d='M3 10l4 5 9-11' fill='none' stroke='%231b2f9e' stroke-width='3.5'/%3E%3C/svg%3E");
+}
+[data-skin='quest'] {
+  --mako-text-shadow: 1px 1px 0 #000;
+  --mako-ink-label: #7ce4f8;
+  --mako-ink-label-hi: #b4f6ff;
+}
+
+/* ウィンドウ */
+.mako-window { background: var(--panel); border: var(--panel-border); box-shadow: var(--panel-shadow); padding: 8px 14px; font: 15px/1.5 var(--font); -webkit-font-smoothing: auto; }
+:where(.mako-window) h2 { color: var(--mako-ink-label); }
+.mako-window .cell-head h2 { color: inherit; }
+
+/* ボタン */
+.mako-button { min-height: 36px; justify-content: center; padding: 4px 14px; white-space: nowrap; }
+.mako-button--sm { min-height: 30px; padding: 2px 10px; font-size: 14px; }
+.mako-button--sm::before { display: none; }
+.mako-button.primary { background: var(--accent); color: var(--accent-ink); text-shadow: none; }
+.mako-button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); text-shadow: none; }
+.mako-button:disabled, .mako-button[data-disabled] { opacity: .6; }
+.mako-button.primary:is(:disabled, [data-disabled]) { color: var(--accent-ink); }
+:root:not([data-skin='quest']) .mako-button {
+  background: var(--field); color: var(--field-ink); border: 1px solid var(--field-line);
+  border-radius: var(--control-radius); box-shadow: var(--button-shadow);
+}
+:root:not([data-skin='quest']) .mako-button:is(.primary, [aria-pressed='true']) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+:root[data-skin='retro'] .mako-button:not(.primary, [aria-pressed='true']) { background: var(--panel); }
+:is(.mako-button, .mako-tabs-tab, .mako-switch, .mako-checkbox, .mako-radio):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* タブ、スイッチ、選択 */
+.mako-tabs-list { height: 100%; gap: 12px; padding: 8px 14px 8px 24px; }
+.mako-tabs-tab { min-height: 36px; padding: 1px 8px 1px 18px; }
+.mako-tabs-tab[data-selected] { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 6px; }
+.mako-switch { gap: 10px; min-height: 36px; }
+.mako-switch[data-checked] .mako-switch-option--on, .mako-switch[data-unchecked] .mako-switch-option--off { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 5px; }
+.mako-checkbox { flex: none; width: 20px; height: 20px; background-size: 20px 20px; image-rendering: auto; }
+.mako-checkbox-indicator { width: 14px; height: 14px; image-rendering: auto; }
+.mako-checkbox-label { gap: 8px; min-height: 32px; }
+.mako-radio-group { gap: 4px; }
+.mako-radio-label { min-height: 34px; padding-left: 26px; }
+.mako-radio { left: -8px; }
+
+/* 入力欄。表計算の値を貼り付けるので、罫線ではなく枠で囲む */
+.mako-input, .mako-textarea {
+  min-height: 36px; padding: 5px 12px; font: 15px/1.5 var(--font); letter-spacing: 0; text-shadow: none;
+  color: var(--field-ink); background: var(--field); border: 1px solid var(--field-line); border-radius: var(--control-radius);
+}
+.mako-textarea { min-height: 60px; resize: none; }
+.mako-input:focus, .mako-textarea:focus { background-image: none; border-color: var(--accent); outline: 2px solid var(--accent); }
+:root[data-skin='retro'] :is(.mako-input, .mako-textarea) { box-shadow: inset 2px 2px 0 #7a7a7a; }
+
+/* 重なって出る部品 */
+.mako-dialog-content, .mako-drawer-content, .mako-toast { padding: 18px 20px; box-shadow: var(--panel-shadow), 0 8px 24px rgb(0 0 0 / .35); }
+.mako-dialog-content { min-width: min(320px, 92vw); max-height: 88vh; overflow-y: auto; }
+.mako-toast { min-width: min(300px, 92vw); padding: 10px 18px; }
+.mako-dialog-title, .mako-drawer-title { font: 700 17px/1.4 var(--font); }
+.mako-dialog-body { margin: 10px 0 16px; }
+.mako-drawer-content[data-side='bottom'] { max-height: 80vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+/* ドット絵 */
+.mako-avatar { box-shadow: none; border: 1px solid var(--line); border-radius: var(--control-radius); }
+
+@media (pointer: coarse) {
+  .mako-button, .mako-input, .mako-textarea, .mako-tabs-tab, .mako-switch, .mako-radio-label { min-height: 44px; }
+  .mako-input, .mako-textarea { font-size: 16px; }
+}
