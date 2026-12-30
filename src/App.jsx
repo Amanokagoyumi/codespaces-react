@@ -11,7 +11,7 @@ import LayoutEditor from './components/LayoutEditor';
 import PartGrid from './components/PartGrid';
 import RulesPart from './components/RulesPart';
 import SideDrawer from './components/SideDrawer';
-import SoundSwitch from './components/SoundSwitch';
+import SoundPicker from './components/SoundPicker';
 import SummaryPart from './components/SummaryPart';
 import TablePart from './components/TablePart';
 import Wardrobe from './components/Wardrobe';
@@ -186,7 +186,7 @@ export default function App() {
               <Button aria-haspopup="dialog" sound="modalOpen" onClick={() => setDressing(true)}>
                 着せ替え<span className="now">{skin.name}・{toneName}</span>
               </Button>
-              <div className="setting"><span>効果音</span><SoundSwitch checked={sound} /></div>
+              <SoundPicker value={sound ? soundSet : null} onChange={(next) => change({ soundSet: next })} />
             </Window>
           </header>
 
@@ -222,7 +222,6 @@ export default function App() {
             look={look}
             font={font}
             character={character}
-            soundSet={soundSet}
             onChange={(next) => {
               playSound('cursor');
               change(next);

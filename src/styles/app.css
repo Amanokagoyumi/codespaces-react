@@ -18,7 +18,8 @@ h2 { font: 700 17px/1.3 var(--font); }
 .topbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
 .topbar .mako-window { display: flex; align-items: center; gap: 12px; }
 .brand h1 { font: 700 22px/1.2 var(--font); white-space: nowrap; }
-.setting { display: flex; align-items: center; gap: 6px; }
+.setting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.setting > span { white-space: nowrap; }
 .topbar .session { margin-left: auto; flex-wrap: wrap; }
 .now { margin-left: 8px; color: var(--muted); }
 
