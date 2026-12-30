@@ -1,5 +1,5 @@
 import { act, useState } from 'react';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider } from 'react-router/dom';
@@ -131,6 +131,17 @@ test('ユーザー情報を保存すると、画面の上に出て、開き直�
   unmount();
   render(<App />);
   expect(screen.getByRole('link', { name: '見本ユーザー' })).toBeInTheDocument();
+});
+
+test('画像ではないファイルを取り込むと、理由を出して元のアイコンのままにする', async () => {
+  const user = userEvent.setup();
+  vi.spyOn(HTMLImageElement.prototype, 'decode').mockRejectedValue(new Error());
+  render(<App />);
+  await click(user, 'ユーザー情報', 'tab');
+  await user.upload(screen.getByLabelText('アイコンの画像ファイル'), new File(['x'], 'a.png', { type: 'image/png' }));
+  expect(await screen.findByText(/^画像を読み込めませんでした/)).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'アイコン 1' })).toBeChecked();
+  expect(screen.getByRole('button', { name: '保存' })).toBeDisabled();
 });
 
 test('ユーザー情報が未保存なら、ブラウザの「戻る」でも確認し、破棄すると移動する', async () => {
