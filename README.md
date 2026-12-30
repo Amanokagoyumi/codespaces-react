@@ -1,70 +1,44 @@
-# GitHub Codespaces ♥️ React
+# きせかえCSV
 
-Welcome to your shiny new Codespace running React! We've got everything fired up and running for you to explore React.
+CSVの中身と、2つのCSVのちがいを見るためのブラウザツールです。見た目を着せ替えのように切り替えられ、画面の部品は好きな場所と大きさに置き直せます。
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
+| 標準 | RPGウィンドウ |
+| --- | --- |
+| ![標準の見た目](docs/plain.png) | ![RPGウィンドウの見た目](docs/quest.png) |
+| **画集** | **レトロPC** |
+| ![画集の見た目](docs/book.png) | ![レトロPCの見た目](docs/retro.png) |
 
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
+## できること
 
-This project was bootstrapped for you with [Vite](https://vitejs.dev/).
+- **取り込み**: ファイルの選択、ドラッグ＆ドロップ、貼り付け。文字コード（UTF-8 / Shift_JIS など）と区切り文字は自動で判定します。
+- **表示**: 検索、並べ替え。見えている行だけを描くので、行数の多いCSVも開けます。
+- **差分**: キーにする列を選んで、追加・削除・変更をセル単位で表示します。キーがないときは行の並びで比べます。空白、大文字と小文字、全角と半角のちがいは無視できます。結果はコピーするか、CSVに書き出せます。
+- **着せ替え**: 4種類の見た目に、それぞれ3色。
+- **配置の変更**: 部品の移動、大きさの変更、追加と取り外し。画面の幅ごとに覚えます。キーボードでは、⠿ を選んで矢印キーで移動、Shift＋矢印キーで大きさを変えられます。
 
-## Available Scripts
+CSVの中身はブラウザの中だけで処理し、送信も保存もしません。ブラウザに保存するのは、見た目と配置の設定だけです。
 
-In the project directory, you can run:
+## 動かし方
 
-### `npm start`
+```sh
+npm install
+npm start        # http://localhost:3000
+npm test
+npm run build    # dist/ に出力
+```
 
-We've already run this for you in the `Codespaces: server` terminal window below. If you need to stop the server for any reason you can just run `npm start` again to bring it back online.
+## 作り
 
-Runs the app in the development mode.\
-Open [http://localhost:3000/](http://localhost:3000/) in the built-in Simple Browser (`Cmd/Ctrl + Shift + P > Simple Browser: Show`) to view your running application.
+React 18 と Vite で作っています。
 
-The page will reload automatically when you make changes.\
-You may also see any lint errors in the console.
+| 場所 | 役割 |
+| --- | --- |
+| `src/lib/csv.js` | 文字コードの判定、CSVの読み書き |
+| `src/lib/diff.js` | 行と列の対応づけ、差分の計算 |
+| `src/lib/panels.js` | 部品の一覧、配置の型、キーボードでの移動 |
+| `src/lib/skins.js` / `src/styles/skins.css` | 見た目の一覧と、色・質感の定義 |
+| `src/components/` | 画面の部品 |
 
-### `npm test`
+見た目を増やすには、`skins.css` に変数の組を足し、`skins.js` に名前を足します。部品を増やすには、`panels.js` に名前と最小の大きさを足し、`App.jsx` の `renderPanel` で中身を返します。
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-## Learn More
-
-You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
-
-To learn Vitest, a Vite-native testing framework, go to [Vitest documentation](https://vitest.dev/guide/)
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://sambitsahoo.com/blog/vite-code-splitting-that-works.html](https://sambitsahoo.com/blog/vite-code-splitting-that-works.html)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf](https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf)
-
-### Advanced Configuration
-
-This section has moved here: [https://vitejs.dev/guide/build.html#advanced-base-options](https://vitejs.dev/guide/build.html#advanced-base-options)
-
-### Deployment
-
-This section has moved here: [https://vitejs.dev/guide/build.html](https://vitejs.dev/guide/build.html)
-
-### Troubleshooting
-
-This section has moved here: [https://vitejs.dev/guide/troubleshooting.html](https://vitejs.dev/guide/troubleshooting.html)
+使っている主なライブラリは [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)、[Papa Parse](https://www.papaparse.com/)、[jsdiff](https://github.com/kpdecker/jsdiff) です。書体は DotGothic16 と Shippori Mincho（いずれも SIL Open Font License）を同梱しています。
